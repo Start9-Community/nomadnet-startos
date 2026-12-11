@@ -17,7 +17,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
 
   const site = await storeJson.read((s) => s?.site).const(effects)
-  const { sub, siteDirs, health } = await prepareWebsite(effects, site)
+  const { sub, siteDirs, health } = await prepareWebsite(
+    effects,
+    site ?? undefined,
+  )
 
   const daemons = sdk.Daemons.of(effects)
     .addDaemon('nomadnet', {

@@ -8,7 +8,11 @@ export const siteRescan = { default: 5, min: 1, max: 1440 }
 const externalSiteShape = z.looseObject({
   pagesFolder: z.string(),
   filesFolder: z.string().nullable().catch(null),
-  refreshMinutes: z.number().int().min(siteRescan.min).catch(siteRescan.default),
+  refreshMinutes: z
+    .number()
+    .int()
+    .min(siteRescan.min)
+    .catch(siteRescan.default),
 })
 
 const siteShape = z

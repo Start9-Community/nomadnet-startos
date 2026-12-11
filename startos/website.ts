@@ -6,7 +6,11 @@ import { promisify } from 'node:util'
 import type { ExternalSiteSettings, Site } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { canMountNextexplorer, mainMounts, mountNextexplorerFolder } from './utils'
+import {
+  canMountNextexplorer,
+  mainMounts,
+  mountNextexplorerFolder,
+} from './utils'
 
 // Existing node configurations refer to these mountpoints.
 const pages = {
@@ -27,7 +31,10 @@ export const siteConfigKeys = [pages, files].flatMap(
   ({ pathKey, intervalKey }) => [pathKey, intervalKey],
 )
 
-export function siteFolders({ pagesFolder, filesFolder }: ExternalSiteSettings) {
+export function siteFolders({
+  pagesFolder,
+  filesFolder,
+}: ExternalSiteSettings) {
   return [
     { ...pages, folder: pagesFolder },
     ...(filesFolder ? [{ ...files, folder: filesFolder }] : []),
@@ -109,7 +116,10 @@ const siteHealth = (problems: string[], message: string) =>
     ? failed(problems.join(' '))
     : { result: 'success' as const, message }
 
-async function prepareNextexplorerSite(effects: T.Effects, folders: SiteFolders) {
+async function prepareNextexplorerSite(
+  effects: T.Effects,
+  folders: SiteFolders,
+) {
   let mounts = mainMounts()
   if (!(await canMountNextexplorer(effects, null))) {
     return {
@@ -216,7 +226,10 @@ async function prepareSharedSite(
   }
 }
 
-export async function prepareWebsite(effects: T.Effects, site: Site | undefined) {
+export async function prepareWebsite(
+  effects: T.Effects,
+  site: Site | undefined,
+) {
   if (!site || site.selection === 'local') {
     return { sub: siteContainer(effects), health: null, siteDirs: [] }
   }

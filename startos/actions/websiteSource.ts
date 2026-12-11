@@ -103,7 +103,9 @@ const inputSpec = InputSpec.of({
                 'A shared volume granted to Nomad Network. Read access is enough: your node only reads it.',
               ),
               default: grants[0]?.id ?? null,
-              values: Object.fromEntries(grants.map(({ id, name }) => [id, name])),
+              values: Object.fromEntries(
+                grants.map(({ id, name }) => [id, name]),
+              ),
               disabled: grants.length
                 ? false
                 : i18n(
