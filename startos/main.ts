@@ -1,15 +1,8 @@
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import {
-  canMountNextexplorer,
-  mainMounts,
-  mountNextexplorerFolder,
-  rnsPort,
-  siteMountpoints,
-  ttydCommand,
-  ttydPort,
-} from './utils'
+import { rnsPort, ttydCommand, ttydPort } from './utils'
+import { prepareWebsite } from './website'
 
 export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Nomad Network!'))
@@ -23,52 +16,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ),
     )
 
-  // ==================================
-  // NextExplorer website folders
-  // ==================================
   const site = await storeJson.read((s) => s?.site).const(effects)
-
-  let mounts = mainMounts()
-  // Mountpoints nomadnet's config points at; nomadnet-session creates any that
-  // could not be mounted as empty folders, so a missing folder serves an empty
-  // site instead of crashing nomadnet at startup.
-  const siteDirs: string[] = []
-  const siteProblems: string[] = []
-
-  if (site?.selection === 'nextexplorer') {
-    const folders = [
-      [site.value.pagesFolder, siteMountpoints.pages],
-      [site.value.filesFolder, siteMountpoints.files],
-    ] as const
-    const installed = await canMountNextexplorer(effects, null)
-    for (const [folder, mountpoint] of folders) {
-      if (!folder) continue
-      siteDirs.push(mountpoint)
-      if (installed && (await canMountNextexplorer(effects, folder))) {
-        mounts = mountNextexplorerFolder(mounts, folder, mountpoint)
-      } else if (installed) {
-        siteProblems.push(
-          i18n(
-            'The folder "${folder}" was not found in NextExplorer, so nothing from it is served. Create it there and restart Nomad Network, or change Website Source.',
-            { folder },
-          ),
-        )
-      }
-    }
-    if (!installed) {
-      siteProblems.push(
-        i18n(
-          'NextExplorer is not installed, so your node serves an empty site. Install it and restart Nomad Network, or switch Website Source back to Built-in.',
-        ),
-      )
-    }
-  }
-
-  const sub = sdk.SubContainer.of(
+  const { sub, siteDirs, health } = await prepareWebsite(
     effects,
-    { imageId: 'nomadnet' },
-    mounts,
-    'nomadnet-sub',
+    site ?? undefined,
   )
 
   const daemons = sdk.Daemons.of(effects)
@@ -125,26 +76,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
       requires: ['nomadnet'],
     })
 
-  if (site?.selection !== 'nextexplorer') return daemons
-
-  // Computed once above from what could be mounted; it cannot change until
-  // main runs again, so check it once.
-  const pagesFolder = site.value.pagesFolder
+  if (!health) return daemons
   return daemons.addHealthCheck('website', {
     ready: {
       display: i18n('Website'),
       gracePeriod: 0,
       trigger: sdk.trigger.onceTrigger,
-      fn: async () =>
-        siteProblems.length
-          ? { result: 'failure', message: siteProblems.join(' ') }
-          : {
-              result: 'success',
-              message: i18n('Serving pages from NextExplorer: ${folder}', {
-                folder: pagesFolder,
-              }),
-            },
+      fn: () => health,
     },
-    requires: [],
+    requires: ['nomadnet'],
   })
 })

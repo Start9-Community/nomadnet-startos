@@ -21,13 +21,6 @@ export const mainMounts = () =>
     readonly: false,
   })
 
-// Where NextExplorer folders are mounted (read-only) when the website source is
-// NextExplorer; the node-settings config points pages_path / files_path here.
-export const siteMountpoints = {
-  pages: '/mnt/nextexplorer/pages',
-  files: '/mnt/nextexplorer/files',
-}
-
 export const mountNextexplorerFolder = (
   mounts: ReturnType<typeof sdk.Mounts.of>,
   folder: string,
