@@ -30,10 +30,8 @@ export const seedConfig = sdk.setupOnInit(async (effects, kind, progress) => {
           await sub.execFail(['python', '-c', printDefaultConfig])
         ).stdout.toString(),
     )
-    let config = setIniValues(defaults, 'node', {
-      enable_node: 'yes',
-      disable_propagation: 'no',
-    })
+    // The upstream template leaves propagation off on fresh installs.
+    let config = setIniValues(defaults, 'node', { enable_node: 'yes' })
     // A browser terminal has no Nerd Font, so nerdfont glyphs render as boxes.
     config = setIniValues(config, 'textui', { glyphs: 'unicode' })
     await nomadnetConfig.write(effects, config)

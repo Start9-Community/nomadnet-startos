@@ -11,7 +11,8 @@ Nomad Network's full user guide is built into the program: open the Web Terminal
 
 - **Web Terminal** — Nomad Network's text interface in your browser: conversations, the page browser, your node's pages, live channels, and network interfaces. It keeps running when you close the tab, so your node stays online and messages keep arriving.
 - **Reticulum TCP Server** — an address your own phone, laptop, or a friend's node connects to, so they reach the mesh through your server.
-- Out of the box your server **hosts a node** (pages and files), acts as a **propagation node** (holds encrypted messages for you and your peers while you are offline), and **routes traffic** for devices that connect to it.
+- Out of the box your server **hosts a node** (pages and files) and **routes traffic** for devices that connect to it.
+- It can also act as a **propagation node**, holding encrypted messages for you and your peers while you are offline. This is off by default, as in Nomad Network itself: a propagation node pairs with other propagation nodes and solves a proof of work for each one, which keeps every CPU core busy for a while and spins up the fans. Turn it on in **Node Settings** if you want it.
 
 ## Getting set up
 
@@ -38,7 +39,13 @@ The selection is copied to your clipboard as soon as you release the mouse (a �
 
 ### Connecting your phone or laptop
 
-Point your other Reticulum apps (Sideband, Columba, MeshChat, or Nomad Network on another computer) at this server: add a TCP Client interface using the host and port shown on the **Reticulum TCP Server** interface. To have your devices pick up messages from your own server while they were offline, set this server as their propagation node. Run **Node Information** to copy its address.
+Point your other Reticulum apps (Sideband, Columba, MeshChat, or Nomad Network on another computer) at this server: add a TCP Client interface using the host and port shown on the **Reticulum TCP Server** interface.
+
+To have your devices pick up messages from this server after coming back online:
+
+1. In **Node Settings**, turn on **Propagation Node** and keep **Host a Node** on.
+2. Run **Node Information** and copy the **Propagation Node Address**.
+3. Set that address as the propagation node on each device.
 
 If you publish this service through a tunnel to keep your home IP private, send its outbound traffic through that tunnel too. Otherwise the nodes and entry points your server connects to see your home IP. If you use the tunnel for another reason, such as a port your router can't forward, there is nothing to change.
 
@@ -71,7 +78,7 @@ If the drive or share goes offline, or you remove Nomad Network's access, your n
 
 ### Actions
 
-- **Node Information** — see and copy your display name, your LXMF address (for people to message you), and your node's name, address, and propagation node address.
+- **Node Information** — see and copy your display name and your LXMF address (for people to message you). It also shows your node's name and address when hosting is on, and your propagation address when both hosting and propagation are on.
 - **Node Settings** — set your node's name, turn hosting or the propagation node on or off, and cap how much disk space stored messages may use. Saving restarts Nomad Network if it is running, which briefly disconnects the Web Terminal.
 - **Website Source** — serve your pages and files from folders in NextExplorer or a shared volume, or switch back to the built-in folders.
 - **Reset Web Terminal Password** — generate a new password. The old one stops working right away, and Nomad Network restarts if it is running, which briefly disconnects the Web Terminal.
